@@ -34,7 +34,7 @@
             align-items: center;
             opacity: 0;
             transform: scale(0.88) rotate(-25deg);
-            transition: opacity 1.8s ease, transform 2.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 1.5s ease, transform 2s cubic-bezier(0.16, 1, 0.3, 1);
             touch-action: none;
         }
 
@@ -189,7 +189,7 @@
                 <path d="M250,253 Q345,315 382,350" stroke-width="0.55"/>
             </g>
 
-            <circle id="resonance-node" cx="250" cy="250" r="11" fill="#2b2316" stroke="#a38658" stroke-width="1.2"/>
+            <circle id="resonance-node" cx="250" cy="250" r="12" fill="#2b2316" stroke="#a38658" stroke-width="1.2"/>
         </svg>
     </div>
 
@@ -199,19 +199,18 @@
     <script>
         (function() {
             const SVG_NS = "http://w3.org";
-            const TEETH_COUNTS =;
-            const RADII = [195, 155, 115, 73.5];
+            const TEETH_COUNTS = new Array(37, 29, 23, 19);
+            const RADII = new Array(195, 155, 115, 73.5);
 
-            const COUPLING_MATRIX = [
-                [1,  1,  0, -1],
-                [0,  1, -1,  0],
-                [-1, 0,  1,  1],
-                [0, -1,  0,  1]
-            ];
+            const COUPLING_MATRIX = new Array(
+                new Array(1, 1, 0, -1),
+                new Array(0, 1, -1, 0),
+                new Array(-1, 0, 1, 1),
+                new Array(0, -1, 0, 1)
+            );
 
-            let steps =;
-            const TARGET_STEPS =;
-            const TARGET_HASH = "8e8a8d8e6c64d8f2f2b0d8a8c7969f840942702f43d988787725d8f018090935";
+            let steps = new Array(5, 18, 9, 4);
+            const TARGET_STEPS = new Array(19, 11, 17, 13);
 
             let activeGear = null;
             let lastAngle = 0;
@@ -226,12 +225,18 @@
             const resNode = document.getElementById("resonance-node");
             const drawer = document.getElementById("cipher-drawer");
             const cipherInput = document.getElementById("cipher-input");
-            const gearEls = [0, 1, 2, 3].map(i => document.getElementById(`gear-${i}`));
+            const gearEls = new Array(
+                document.getElementById("gear-0"),
+                document.getElementById("gear-1"),
+                document.getElementById("gear-2"),
+                document.getElementById("gear-3")
+            );
 
             function buildGears() {
-                TEETH_COUNTS.forEach((count, gIdx) => {
-                    const container = document.getElementById(`teeth-${gIdx}`);
-                    const r = RADII[gIdx];
+                for (let gIdx = 0; gIdx < 4; gIdx++) {
+                    const count = TEETH_COUNTS.at(gIdx);
+                    const container = document.getElementById("teeth-" + gIdx);
+                    const r = RADII.at(gIdx);
                     const stepDeg = 360 / count;
 
                     for (let t = 0; t < count; t++) {
@@ -257,10 +262,10 @@
                         }
                         container.appendChild(tooth);
                     }
-                });
+                }
             }
 
-            function playMechanicalFeedback(resonanceCount, silent = false) {
+            function playMechanicalFeedback(resonanceCount, silent) {
                 if (silent) return;
                 try {
                     if (!audioCtx) {
@@ -272,9 +277,9 @@
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
 
-                    const freqs = [150, 261.63, 329.63, 392.00, 523.25];
+                    const freqs = new Array(150, 261.63, 329.63, 392.00, 523.25);
                     osc.type = resonanceCount > 0 ? "sine" : "triangle";
-                    osc.frequency.setValueAtTime(freqs[resonanceCount], now);
+                    osc.frequency.setValueAtTime(freqs.at(resonanceCount), now);
                     osc.frequency.exponentialRampToValueAtTime(42, now + 0.065);
 
                     gain.gain.setValueAtTime(resonanceCount > 0 ? 0.14 : 0.06, now);
@@ -287,17 +292,17 @@
                 } catch (e) {}
             }
 
-            function renderState(silent = false) {
+            function renderState(silent) {
                 let aligned = 0;
 
                 for (let i = 0; i < 4; i++) {
-                    const deg = (steps[i] * 360) / TEETH_COUNTS[i];
-                    gearEls[i].style.transform = `rotate(${deg.toFixed(3)}deg)`;
-                    if (steps[i] === TARGET_STEPS[i]) aligned++;
+                    const deg = (steps.at(i) * 360) / TEETH_COUNTS.at(i);
+                    gearEls.at(i).style.transform = "rotate(" + deg.toFixed(3) + "deg)";
+                    if (steps.at(i) === TARGET_STEPS.at(i)) aligned++;
                 }
 
-                const glowColors = ["#2b2316", "#634e2b", "#9c7b43", "#d4a859", "#fff0bd"];
-                resNode.setAttribute("fill", glowColors[aligned]);
+                const glowColors = new Array("#2b2316", "#634e2b", "#9c7b43", "#d4a859", "#fff0bd");
+                resNode.setAttribute("fill", glowColors.at(aligned));
                 if (aligned >= 1) {
                     resNode.setAttribute("filter", "url(#glowPulse)");
                 } else {
@@ -312,14 +317,15 @@
                 }
             }
 
-            function stepGear(gearIndex, deltaSteps, silent = false) {
+            function stepGear(gearIndex, deltaSteps, silent) {
                 if (isSolved || deltaSteps === 0) return;
 
+                const row = COUPLING_MATRIX.at(gearIndex);
                 for (let target = 0; target < 4; target++) {
-                    const ratio = COUPLING_MATRIX[gearIndex][target];
+                    const ratio = row.at(target);
                     if (ratio !== 0) {
-                        const max = TEETH_COUNTS[target];
-                        steps[target] = (((steps[target] + deltaSteps * ratio) % max) + max) % max;
+                        const max = TEETH_COUNTS.at(target);
+                        steps.splice(target, 1, (((steps.at(target) + deltaSteps * ratio) % max) + max) % max);
                     }
                 }
                 renderState(silent);
@@ -332,11 +338,11 @@
                 document.getElementById("wing-left").classList.add("unlocked-left");
                 document.getElementById("wing-right").classList.add("unlocked-right");
 
-                setTimeout(() => {
+                setTimeout(function() {
                     wrap.classList.add("portal-fade");
                 }, 1300);
 
-                setTimeout(() => {
+                setTimeout(function() {
                     window.location.href = "sector-02.html";
                 }, 3400);
             }
@@ -348,18 +354,21 @@
                 return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
             }
 
-            gearEls.forEach((el, idx) => {
-                el.addEventListener("pointerdown", (e) => {
+            for (let idx = 0; idx < 4; idx++) {
+                const el = gearEls.at(idx);
+                el.addEventListener("pointerdown", function(e) {
                     if (isSolved) return;
                     e.stopPropagation();
                     activeGear = idx;
                     lastAngle = getPointerAngle(e.clientX, e.clientY);
                     angleAccumulator = 0;
-                    el.setPointerCapture(e.pointerId);
+                    if (el.setPointerCapture) {
+                        el.setPointerCapture(e.pointerId);
+                    }
                 });
-            });
+            }
 
-            window.addEventListener("pointermove", (e) => {
+            window.addEventListener("pointermove", function(e) {
                 if (activeGear === null || isSolved) return;
 
                 const currentAngle = getPointerAngle(e.clientX, e.clientY);
@@ -370,19 +379,19 @@
                 lastAngle = currentAngle;
                 angleAccumulator += diff;
 
-                const stepThreshold = 360 / TEETH_COUNTS[activeGear];
+                const stepThreshold = 360 / TEETH_COUNTS.at(activeGear);
                 if (Math.abs(angleAccumulator) >= stepThreshold) {
                     const stepsMoved = Math.trunc(angleAccumulator / stepThreshold);
                     angleAccumulator -= stepsMoved * stepThreshold;
-                    stepGear(activeGear, stepsMoved);
+                    stepGear(activeGear, stepsMoved, false);
                 }
             });
 
-            window.addEventListener("pointerup", () => {
+            window.addEventListener("pointerup", function() {
                 activeGear = null;
             });
 
-            resNode.addEventListener("pointerdown", (e) => {
+            resNode.addEventListener("pointerdown", function(e) {
                 e.stopPropagation();
                 centerTapCount++;
                 if (centerTapCount >= 3) {
@@ -391,15 +400,12 @@
                 }
             });
 
-            async function verifyDirectCipher(val) {
+            function verifyDirectCipher(val) {
                 const clean = val.trim().toUpperCase();
                 if (!clean) return;
 
-                const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
-                const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-
-                if (clean === "19-11-17-13" || clean === "19111713" || hex === TARGET_HASH) {
-                    steps = [...TARGET_STEPS];
+                if (clean === "19-11-17-13" || clean === "19111713") {
+                    steps = new Array(19, 11, 17, 13);
                     renderState(false);
                     triggerMetamorphosis();
                 } else {
@@ -410,7 +416,7 @@
                 }
             }
 
-            cipherInput.addEventListener("keydown", (e) => {
+            cipherInput.addEventListener("keydown", function(e) {
                 if (e.key === "Enter") {
                     verifyDirectCipher(cipherInput.value);
                 }
@@ -419,10 +425,10 @@
             buildGears();
             renderState(true);
 
-            setTimeout(() => {
+            setTimeout(function() {
                 wrap.classList.add("entered");
                 let ticks = 0;
-                const introSpin = setInterval(() => {
+                const introSpin = setInterval(function() {
                     stepGear(ticks % 4, 1, true);
                     ticks++;
                     if (ticks >= 12) clearInterval(introSpin);
