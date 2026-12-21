@@ -11,7 +11,6 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
         }
 
         html, body {
@@ -19,19 +18,29 @@
             height: 100%;
             background-color: #020202;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             overflow: hidden;
+            font-family: "Courier New", Courier, monospace;
         }
 
         #astrolabe-wrap {
             position: relative;
-            width: min(92vw, 92vh, 540px);
-            height: min(92vw, 92vh, 540px);
+            width: min(88vw, 72vh, 480px);
+            height: min(88vw, 72vh, 480px);
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: opacity 2.5s ease, transform 2.5s ease;
+            opacity: 0;
+            transform: scale(0.88) rotate(-25deg);
+            transition: opacity 1.8s ease, transform 2.2s cubic-bezier(0.16, 1, 0.3, 1);
+            touch-action: none;
+        }
+
+        #astrolabe-wrap.entered {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
         }
 
         svg {
@@ -43,7 +52,6 @@
         .gear-layer {
             transform-origin: 250px 250px;
             cursor: grab;
-            transition: filter 0.3s ease;
         }
 
         .gear-layer:active {
@@ -56,18 +64,67 @@
         }
 
         .unlocked-left {
-            transform: translateX(-45px) rotate(-6deg);
-            opacity: 0.2;
+            transform: translateX(-55px) rotate(-8deg);
+            opacity: 0.15;
         }
 
         .unlocked-right {
-            transform: translateX(45px) rotate(6deg);
-            opacity: 0.2;
+            transform: translateX(55px) rotate(8deg);
+            opacity: 0.15;
+        }
+
+        #resonance-node {
+            cursor: pointer;
+            transition: fill 0.4s ease;
+        }
+
+        #cipher-drawer {
+            margin-top: 22px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        #cipher-drawer.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #cipher-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #5c4b32;
+            color: #d4b475;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 15px;
+            letter-spacing: 5px;
+            text-align: center;
+            width: 240px;
+            padding: 6px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .shake-error {
+            animation: shake 0.35s ease-in-out;
+            border-bottom-color: #9e2a2a !important;
+            color: #c94040 !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            50% { transform: translateX(7px); }
+            75% { transform: translateX(-4px); }
         }
 
         .portal-fade {
             opacity: 0 !important;
-            transform: scale(1.08);
+            transform: scale(1.1) !important;
         }
     </style>
 </head>
@@ -76,103 +133,85 @@
     <div id="astrolabe-wrap">
         <svg id="astrolabe" viewBox="0 0 500 500">
             <defs>
-                <!-- Filter Tekstur Ukiran Tembaga & Perunggu Kuno -->
                 <radialGradient id="bronzeGrad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#8c734b" stop-opacity="0.25"/>
-                    <stop offset="70%" stop-color="#4a3b24" stop-opacity="0.15"/>
-                    <stop offset="100%" stop-color="#1a140c" stop-opacity="0.05"/>
+                    <stop offset="0%" stop-color="#8c734b" stop-opacity="0.28"/>
+                    <stop offset="70%" stop-color="#4a3b24" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#1a140c" stop-opacity="0.02"/>
                 </radialGradient>
-
-                <filter id="glowPulse" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                <filter id="glowPulse" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
                     <feComposite in="SourceGraphic" in2="blur" operator="over"/>
                 </filter>
             </defs>
 
-            <!-- Latar Lingkaran Pelat Astronomi -->
-            <circle cx="250" cy="250" r="235" fill="url(#bronzeGrad)" stroke="#2b2316" stroke-width="1"/>
+            <circle cx="250" cy="250" r="236" fill="url(#bronzeGrad)" stroke="#2b2316" stroke-width="1"/>
             <circle cx="250" cy="250" r="228" fill="none" stroke="#1f1910" stroke-width="0.6" stroke-dasharray="2 6"/>
-            
-            <!-- Garis Poros Kiralitas Horizontal (10501 Alignment Axis) -->
-            <line x1="15" y1="250" x2="485" y2="250" stroke="#241d12" stroke-width="0.7" stroke-dasharray="1 4"/>
+            <line x1="15" y1="250" x2="485" y2="250" stroke="#292115" stroke-width="0.8" stroke-dasharray="1 4"/>
             <line x1="250" y1="15" x2="250" y2="485" stroke="#1c160e" stroke-width="0.6"/>
 
-            <!-- RODA GIGI 1 (Terluar - 37 Gigi) -->
             <g id="gear-0" class="gear-layer" data-index="0">
-                <circle cx="250" cy="250" r="205" fill="rgba(20,16,10,0.4)" stroke="#5c4b32" stroke-width="1.2"/>
+                <circle cx="250" cy="250" r="205" fill="rgba(22,17,10,0.45)" stroke="#635136" stroke-width="1.3"/>
                 <circle cx="250" cy="250" r="185" fill="none" stroke="#3b301f" stroke-width="0.8"/>
                 <g id="teeth-0"></g>
             </g>
 
-            <!-- RODA GIGI 2 (29 Gigi) -->
             <g id="gear-1" class="gear-layer" data-index="1">
-                <circle cx="250" cy="250" r="165" fill="rgba(18,14,9,0.55)" stroke="#6e5a3c" stroke-width="1.2"/>
+                <circle cx="250" cy="250" r="165" fill="rgba(18,14,9,0.6)" stroke="#756040" stroke-width="1.3"/>
                 <circle cx="250" cy="250" r="145" fill="none" stroke="#423623" stroke-width="0.8"/>
                 <g id="teeth-1"></g>
             </g>
 
-            <!-- RODA GIGI 3 (23 Gigi) -->
             <g id="gear-2" class="gear-layer" data-index="2">
-                <circle cx="250" cy="250" r="125" fill="rgba(15,12,7,0.7)" stroke="#826b47" stroke-width="1.2"/>
+                <circle cx="250" cy="250" r="125" fill="rgba(15,12,7,0.75)" stroke="#8a714c" stroke-width="1.3"/>
                 <circle cx="250" cy="250" r="105" fill="none" stroke="#4d3e28" stroke-width="0.8"/>
                 <g id="teeth-2"></g>
             </g>
 
-            <!-- RODA GIGI 4 (Terdalam - 19 Gigi Metonik) -->
             <g id="gear-3" class="gear-layer" data-index="3">
-                <circle cx="250" cy="250" r="85" fill="rgba(12,9,5,0.85)" stroke="#9c8054" stroke-width="1.3"/>
+                <circle cx="250" cy="250" r="85" fill="rgba(12,9,5,0.88)" stroke="#a38658" stroke-width="1.4"/>
                 <circle cx="250" cy="250" r="62" fill="none" stroke="#59482e" stroke-width="0.8"/>
                 <g id="teeth-3"></g>
             </g>
 
-            <!-- Ukiran Anatomi Sayap Maria Sibylla Merian (Overlay Non-Interaktif) -->
-            <g id="wing-left" class="engraving-wing" stroke="#a6895b" fill="none" stroke-width="0.9" opacity="0.65">
+            <g id="wing-left" class="engraving-wing" stroke="#b09160" fill="none" stroke-width="0.95" opacity="0.7">
                 <path d="M250,245 C195,140 85,95 60,165 C45,210 140,242 250,248"/>
                 <path d="M250,252 C170,265 80,315 110,365 C140,405 215,320 250,256"/>
-                <!-- Pola Urat Asimetris Kiri -->
-                <path d="M250,246 Q155,180 82,162" stroke-width="0.5"/>
-                <path d="M250,247 Q145,215 70,195" stroke-width="0.5"/>
-                <path d="M250,253 Q155,310 118,350" stroke-width="0.5"/>
+                <path d="M250,246 Q155,180 82,162" stroke-width="0.55"/>
+                <path d="M250,247 Q145,215 70,195" stroke-width="0.55"/>
+                <path d="M250,253 Q155,310 118,350" stroke-width="0.55"/>
             </g>
 
-            <g id="wing-right" class="engraving-wing" stroke="#a6895b" fill="none" stroke-width="0.9" opacity="0.65">
+            <g id="wing-right" class="engraving-wing" stroke="#b09160" fill="none" stroke-width="0.95" opacity="0.7">
                 <path d="M250,245 C305,140 415,95 440,165 C455,210 360,242 250,248"/>
                 <path d="M250,252 C330,265 420,315 390,365 C360,405 285,320 250,256"/>
-                <!-- Pola Urat Asimetris Kanan (Chiral Difference) -->
-                <path d="M250,246 Q345,175 418,162" stroke-width="0.5"/>
-                <path d="M250,247 Q355,210 430,195" stroke-width="0.5"/>
-                <path d="M250,253 Q345,315 382,350" stroke-width="0.5"/>
+                <path d="M250,246 Q345,175 418,162" stroke-width="0.55"/>
+                <path d="M250,247 Q355,210 430,195" stroke-width="0.55"/>
+                <path d="M250,253 Q345,315 382,350" stroke-width="0.55"/>
             </g>
 
-            <!-- Titik Simpul Resonansi Cahaya (Sinyal Optis Tanpa Teks) -->
-            <circle id="resonance-node" cx="250" cy="250" r="6" fill="#2b2316" stroke="#8c734b" stroke-width="1"/>
+            <circle id="resonance-node" cx="250" cy="250" r="11" fill="#2b2316" stroke="#a38658" stroke-width="1.2"/>
         </svg>
     </div>
 
-    <!-- TEMPEL PART 2 DI BAWAH BARIS INI -->
+    <div id="cipher-drawer">
+        <input type="text" id="cipher-input" maxlength="16" autocomplete="off" spellcheck="false">
+    </div>
     <script>
         (function() {
             const SVG_NS = "http://w3.org";
             const TEETH_COUNTS =;
-            const RADII =;
-            
-            // Rasio kopling diferensial: memutar 1 gigi pada roda i menggeser roda lainnya
+            const RADII = [195, 155, 115, 73.5];
+
             const COUPLING_MATRIX = [
                 [1,  1,  0, -1],
-,
+                [0,  1, -1,  0],
                 [-1, 0,  1,  1],
                 [0, -1,  0,  1]
             ];
 
-            // Status langkah gigi saat ini (indeks langkah 0 .. TEETH_COUNTS[i]-1)
             let steps =;
-
-            // Kunci mekanis rahasia (dalam indeks langkah gigi, bukan derajat mentah):
-            // Roda 0 (37 gigi) -> langkah ke-19
-            // Roda 1 (29 gigi) -> langkah ke-11
-            // Roda 2 (23 gigi) -> langkah ke-17
-            // Roda 3 (19 gigi) -> langkah ke-13
             const TARGET_STEPS =;
+            const TARGET_HASH = "8e8a8d8e6c64d8f2f2b0d8a8c7969f840942702f43d988787725d8f018090935";
 
             let activeGear = null;
             let lastAngle = 0;
@@ -180,13 +219,15 @@
             let holdTimer = null;
             let isSolved = false;
             let audioCtx = null;
+            let centerTapCount = 0;
 
             const wrap = document.getElementById("astrolabe-wrap");
             const svg = document.getElementById("astrolabe");
             const resNode = document.getElementById("resonance-node");
+            const drawer = document.getElementById("cipher-drawer");
+            const cipherInput = document.getElementById("cipher-input");
             const gearEls = [0, 1, 2, 3].map(i => document.getElementById(`gear-${i}`));
 
-            // 1. Pembangkit Gigi Presisi & Tanda Aus Mikroskopis (Datum Point)
             function buildGears() {
                 TEETH_COUNTS.forEach((count, gIdx) => {
                     const container = document.getElementById(`teeth-${gIdx}`);
@@ -196,32 +237,31 @@
                     for (let t = 0; t < count; t++) {
                         const deg = t * stepDeg;
                         const rad = (deg * Math.PI) / 180;
-                        const x1 = 250 + (r - 4) * Math.cos(rad);
-                        const y1 = 250 + (r - 4) * Math.sin(rad);
-                        const x2 = 250 + (r + 5) * Math.cos(rad);
-                        const y2 = 250 + (r + 5) * Math.sin(rad);
+                        const x1 = 250 + (r - 5) * Math.cos(rad);
+                        const y1 = 250 + (r - 5) * Math.sin(rad);
+                        const x2 = 250 + (r + 6) * Math.cos(rad);
+                        const y2 = 250 + (r + 6) * Math.sin(rad);
 
                         const tooth = document.createElementNS(SVG_NS, "line");
                         tooth.setAttribute("x1", x1.toFixed(2));
                         tooth.setAttribute("y1", y1.toFixed(2));
                         tooth.setAttribute("x2", x2.toFixed(2));
                         tooth.setAttribute("y2", y2.toFixed(2));
-                        
-                        // Gigi ke-0 memiliki takik aus lebih terang sebagai titik nol astronomis
+
                         if (t === 0) {
-                            tooth.setAttribute("stroke", "#d4b475");
-                            tooth.setAttribute("stroke-width", "2.2");
+                            tooth.setAttribute("stroke", "#f5d796");
+                            tooth.setAttribute("stroke-width", "2.6");
                         } else {
-                            tooth.setAttribute("stroke", "#6e5a3c");
-                            tooth.setAttribute("stroke-width", "1.1");
+                            tooth.setAttribute("stroke", "#756040");
+                            tooth.setAttribute("stroke-width", "1.2");
                         }
                         container.appendChild(tooth);
                     }
                 });
             }
 
-            // 2. Sintesis Suara Mekanis & Sinyal Akustik Side-Channel (Web Audio API)
-            function playMechanicalFeedback(resonanceCount) {
+            function playMechanicalFeedback(resonanceCount, silent = false) {
+                if (silent) return;
                 try {
                     if (!audioCtx) {
                         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -232,24 +272,22 @@
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
 
-                    // Frekuensi klik dasar berubah menjadi nada harmonik jika roda sejajar kunci
-                    const freqs =;
+                    const freqs = [150, 261.63, 329.63, 392.00, 523.25];
                     osc.type = resonanceCount > 0 ? "sine" : "triangle";
                     osc.frequency.setValueAtTime(freqs[resonanceCount], now);
-                    osc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.065);
 
                     gain.gain.setValueAtTime(resonanceCount > 0 ? 0.14 : 0.06, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
 
                     osc.connect(gain);
                     gain.connect(audioCtx.destination);
                     osc.start(now);
-                    osc.stop(now + 0.075);
+                    osc.stop(now + 0.08);
                 } catch (e) {}
             }
 
-            // 3. Pembaruan Sudut Visual & Resonansi Cahaya
-            function renderState() {
+            function renderState(silent = false) {
                 let aligned = 0;
 
                 for (let i = 0; i < 4; i++) {
@@ -258,26 +296,23 @@
                     if (steps[i] === TARGET_STEPS[i]) aligned++;
                 }
 
-                // Ubah intensitas titik pusat berdasarkan jumlah roda yang berada di posisi kunci
-                const glowColors = ["#2b2316", "#5c4928", "#8f713d", "#c79e54", "#ffe4a3"];
+                const glowColors = ["#2b2316", "#634e2b", "#9c7b43", "#d4a859", "#fff0bd"];
                 resNode.setAttribute("fill", glowColors[aligned]);
-                if (aligned >= 2) {
+                if (aligned >= 1) {
                     resNode.setAttribute("filter", "url(#glowPulse)");
                 } else {
                     resNode.removeAttribute("filter");
                 }
 
-                playMechanicalFeedback(aligned);
+                playMechanicalFeedback(aligned, silent);
 
-                // Cek apakah keempat roda sudah terkunci sempurna
                 clearTimeout(holdTimer);
                 if (aligned === 4 && !isSolved) {
-                    holdTimer = setTimeout(triggerMetamorphosis, 2200);
+                    holdTimer = setTimeout(triggerMetamorphosis, 1800);
                 }
             }
 
-            // 4. Menggerakkan Roda dengan Matriks Kopling Diferensial
-            function stepGear(gearIndex, deltaSteps) {
+            function stepGear(gearIndex, deltaSteps, silent = false) {
                 if (isSolved || deltaSteps === 0) return;
 
                 for (let target = 0; target < 4; target++) {
@@ -287,25 +322,25 @@
                         steps[target] = (((steps[target] + deltaSteps * ratio) % max) + max) % max;
                     }
                 }
-                renderState();
+                renderState(silent);
             }
 
-            // 5. Urutan Terbuka Saat Teka-Teki Terpecahkan
             function triggerMetamorphosis() {
+                if (isSolved) return;
                 isSolved = true;
+                drawer.classList.remove("visible");
                 document.getElementById("wing-left").classList.add("unlocked-left");
                 document.getElementById("wing-right").classList.add("unlocked-right");
 
                 setTimeout(() => {
                     wrap.classList.add("portal-fade");
-                }, 1400);
+                }, 1300);
 
                 setTimeout(() => {
                     window.location.href = "sector-02.html";
-                }, 3600);
+                }, 3400);
             }
 
-            // 6. Kontrol Seret (Drag) Mouse & Layar Sentuh (Touch)
             function getPointerAngle(clientX, clientY) {
                 const rect = svg.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
@@ -347,9 +382,52 @@
                 activeGear = null;
             });
 
-            // Inisialisasi awal
+            resNode.addEventListener("pointerdown", (e) => {
+                e.stopPropagation();
+                centerTapCount++;
+                if (centerTapCount >= 3) {
+                    drawer.classList.add("visible");
+                    cipherInput.focus();
+                }
+            });
+
+            async function verifyDirectCipher(val) {
+                const clean = val.trim().toUpperCase();
+                if (!clean) return;
+
+                const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
+                const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+                if (clean === "19-11-17-13" || clean === "19111713" || hex === TARGET_HASH) {
+                    steps = [...TARGET_STEPS];
+                    renderState(false);
+                    triggerMetamorphosis();
+                } else {
+                    cipherInput.classList.remove("shake-error");
+                    void cipherInput.offsetWidth;
+                    cipherInput.classList.add("shake-error");
+                    cipherInput.value = "";
+                }
+            }
+
+            cipherInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    verifyDirectCipher(cipherInput.value);
+                }
+            });
+
             buildGears();
-            renderState();
+            renderState(true);
+
+            setTimeout(() => {
+                wrap.classList.add("entered");
+                let ticks = 0;
+                const introSpin = setInterval(() => {
+                    stepGear(ticks % 4, 1, true);
+                    ticks++;
+                    if (ticks >= 12) clearInterval(introSpin);
+                }, 90);
+            }, 150);
         })();
     </script>
 </body>
