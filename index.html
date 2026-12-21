@@ -2,222 +2,354 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>10501</title>
-    <!-- 
-        00 // THE CHRYSALIS REMAINS SEALED.
-
-        What meets the eye is merely the outer scale. 
-        True symmetry hides beneath the surface.
-        Retrieve the specimen intact. Strip the layers. 
-        Speak its true name when you are ready.
-        
-        [10501]
-    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>01</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
         }
 
         html, body {
             width: 100%;
             height: 100%;
-            background-color: #000000;
-            color: #888888;
-            font-family: "Courier New", Courier, monospace;
+            background-color: #020202;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            padding: 20px;
-            text-align: center;
         }
 
-        .greeting {
-            font-size: 13px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-bottom: 24px;
-            color: #777777;
-            animation: fadeIn 2.5s ease-in-out;
+        #astrolabe-wrap {
+            position: relative;
+            width: min(92vw, 92vh, 540px);
+            height: min(92vw, 92vh, 540px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 2.5s ease, transform 2.5s ease;
         }
 
-        #specimen {
-            max-width: 85vw;
-            max-height: 60vh;
-            width: auto;
-            height: auto;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-            transition: opacity 1.5s ease-in-out, filter 0.2s ease;
-            animation: fadeIn 2s ease-in-out;
+        svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
         }
 
-        .sub-greeting {
-            font-size: 11px;
-            letter-spacing: 2px;
-            margin-top: 24px;
-            color: #444444;
-            animation: fadeIn 3s ease-in-out;
+        .gear-layer {
+            transform-origin: 250px 250px;
+            cursor: grab;
+            transition: filter 0.3s ease;
         }
 
-        /* Input tersembunyi untuk pengguna HP (ketuk teks bawah 3x jika butuh keyboard HP) */
-        #mobile-key {
-            background: transparent;
-            border: none;
-            border-bottom: 1px solid #222222;
-            color: #888888;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 12px;
-            text-align: center;
-            margin-top: 15px;
-            padding: 5px;
-            outline: none;
-            opacity: 0;
+        .gear-layer:active {
+            cursor: grabbing;
+        }
+
+        .engraving-wing {
             pointer-events: none;
-            transition: opacity 0.4s ease;
+            transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1), opacity 2s ease;
         }
 
-        #mobile-key.active {
-            opacity: 1;
-            pointer-events: auto;
+        .unlocked-left {
+            transform: translateX(-45px) rotate(-6deg);
+            opacity: 0.2;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        .unlocked-right {
+            transform: translateX(45px) rotate(6deg);
+            opacity: 0.2;
         }
 
-        /* Efek Glitch saat jawaban salah */
-        .glitch-error {
-            animation: glitch 0.35s cubic-bezier(.25, .46, .45, .94) both;
-        }
-
-        @keyframes glitch {
-            0% { transform: translate(0); filter: invert(0); }
-            20% { transform: translate(-8px, 4px) skewX(10deg); filter: invert(1) hue-rotate(90deg); }
-            40% { transform: translate(8px, -4px) skewX(-10deg); filter: contrast(300%); }
-            60% { transform: translate(-4px, -2px); filter: invert(0.8); }
-            80% { transform: translate(4px, 2px); filter: hue-rotate(180deg); }
-            100% { transform: translate(0); filter: invert(0); }
-        }
-
-        /* Transisi saat gerbang terbuka */
-        .gateway-open {
+        .portal-fade {
             opacity: 0 !important;
-            filter: brightness(2) blur(4px);
+            transform: scale(1.08);
         }
     </style>
 </head>
 <body>
 
-    <div class="greeting">Hello. We are looking for those who see beyond the scales.</div>
+    <div id="astrolabe-wrap">
+        <svg id="astrolabe" viewBox="0 0 500 500">
+            <defs>
+                <!-- Filter Tekstur Ukiran Tembaga & Perunggu Kuno -->
+                <radialGradient id="bronzeGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#8c734b" stop-opacity="0.25"/>
+                    <stop offset="70%" stop-color="#4a3b24" stop-opacity="0.15"/>
+                    <stop offset="100%" stop-color="#1a140c" stop-opacity="0.05"/>
+                </radialGradient>
 
-    <img id="specimen" src="specimen.png" alt="10501" draggable="false">
+                <filter id="glowPulse" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+            </defs>
 
-    <div class="sub-greeting" id="trigger-hint">10501 // THE METAMORPHOSIS HAS BEGUN</div>
-    
-    <input type="text" id="mobile-key" placeholder="..." autocomplete="off" spellcheck="false">
+            <!-- Latar Lingkaran Pelat Astronomi -->
+            <circle cx="250" cy="250" r="235" fill="url(#bronzeGrad)" stroke="#2b2316" stroke-width="1"/>
+            <circle cx="250" cy="250" r="228" fill="none" stroke="#1f1910" stroke-width="0.6" stroke-dasharray="2 6"/>
+            
+            <!-- Garis Poros Kiralitas Horizontal (10501 Alignment Axis) -->
+            <line x1="15" y1="250" x2="485" y2="250" stroke="#241d12" stroke-width="0.7" stroke-dasharray="1 4"/>
+            <line x1="250" y1="15" x2="250" y2="485" stroke="#1c160e" stroke-width="0.6"/>
 
+            <!-- RODA GIGI 1 (Terluar - 37 Gigi) -->
+            <g id="gear-0" class="gear-layer" data-index="0">
+                <circle cx="250" cy="250" r="205" fill="rgba(20,16,10,0.4)" stroke="#5c4b32" stroke-width="1.2"/>
+                <circle cx="250" cy="250" r="185" fill="none" stroke="#3b301f" stroke-width="0.8"/>
+                <g id="teeth-0"></g>
+            </g>
+
+            <!-- RODA GIGI 2 (29 Gigi) -->
+            <g id="gear-1" class="gear-layer" data-index="1">
+                <circle cx="250" cy="250" r="165" fill="rgba(18,14,9,0.55)" stroke="#6e5a3c" stroke-width="1.2"/>
+                <circle cx="250" cy="250" r="145" fill="none" stroke="#423623" stroke-width="0.8"/>
+                <g id="teeth-1"></g>
+            </g>
+
+            <!-- RODA GIGI 3 (23 Gigi) -->
+            <g id="gear-2" class="gear-layer" data-index="2">
+                <circle cx="250" cy="250" r="125" fill="rgba(15,12,7,0.7)" stroke="#826b47" stroke-width="1.2"/>
+                <circle cx="250" cy="250" r="105" fill="none" stroke="#4d3e28" stroke-width="0.8"/>
+                <g id="teeth-2"></g>
+            </g>
+
+            <!-- RODA GIGI 4 (Terdalam - 19 Gigi Metonik) -->
+            <g id="gear-3" class="gear-layer" data-index="3">
+                <circle cx="250" cy="250" r="85" fill="rgba(12,9,5,0.85)" stroke="#9c8054" stroke-width="1.3"/>
+                <circle cx="250" cy="250" r="62" fill="none" stroke="#59482e" stroke-width="0.8"/>
+                <g id="teeth-3"></g>
+            </g>
+
+            <!-- Ukiran Anatomi Sayap Maria Sibylla Merian (Overlay Non-Interaktif) -->
+            <g id="wing-left" class="engraving-wing" stroke="#a6895b" fill="none" stroke-width="0.9" opacity="0.65">
+                <path d="M250,245 C195,140 85,95 60,165 C45,210 140,242 250,248"/>
+                <path d="M250,252 C170,265 80,315 110,365 C140,405 215,320 250,256"/>
+                <!-- Pola Urat Asimetris Kiri -->
+                <path d="M250,246 Q155,180 82,162" stroke-width="0.5"/>
+                <path d="M250,247 Q145,215 70,195" stroke-width="0.5"/>
+                <path d="M250,253 Q155,310 118,350" stroke-width="0.5"/>
+            </g>
+
+            <g id="wing-right" class="engraving-wing" stroke="#a6895b" fill="none" stroke-width="0.9" opacity="0.65">
+                <path d="M250,245 C305,140 415,95 440,165 C455,210 360,242 250,248"/>
+                <path d="M250,252 C330,265 420,315 390,365 C360,405 285,320 250,256"/>
+                <!-- Pola Urat Asimetris Kanan (Chiral Difference) -->
+                <path d="M250,246 Q345,175 418,162" stroke-width="0.5"/>
+                <path d="M250,247 Q355,210 430,195" stroke-width="0.5"/>
+                <path d="M250,253 Q345,315 382,350" stroke-width="0.5"/>
+            </g>
+
+            <!-- Titik Simpul Resonansi Cahaya (Sinyal Optis Tanpa Teks) -->
+            <circle id="resonance-node" cx="250" cy="250" r="6" fill="#2b2316" stroke="#8c734b" stroke-width="1"/>
+        </svg>
+    </div>
+
+    <!-- TEMPEL PART 2 DI BAWAH BARIS INI -->
     <script>
         (function() {
-            const VALID_KEYS = [
-                "ornithoptera alexandrae",
-                "ornithoptera_alexandrae",
-                "ornithoptera-alexandrae"
+            const SVG_NS = "http://w3.org";
+            const TEETH_COUNTS =;
+            const RADII =;
+            
+            // Rasio kopling diferensial: memutar 1 gigi pada roda i menggeser roda lainnya
+            const COUPLING_MATRIX = [
+                [1,  1,  0, -1],
+,
+                [-1, 0,  1,  1],
+                [0, -1,  0,  1]
             ];
-            const NEXT_SECTOR = "sector-01.html";
 
-            let keyBuffer = "";
-            let isTransitioning = false;
-            let tapCount = 0;
+            // Status langkah gigi saat ini (indeks langkah 0 .. TEETH_COUNTS[i]-1)
+            let steps =;
 
-            const specimenImg = document.getElementById("specimen");
-            const mobileInput = document.getElementById("mobile-key");
-            const triggerHint = document.getElementById("trigger-hint");
+            // Kunci mekanis rahasia (dalam indeks langkah gigi, bukan derajat mentah):
+            // Roda 0 (37 gigi) -> langkah ke-19
+            // Roda 1 (29 gigi) -> langkah ke-11
+            // Roda 2 (23 gigi) -> langkah ke-17
+            // Roda 3 (19 gigi) -> langkah ke-13
+            const TARGET_STEPS =;
 
-            console.log("%c[10501] %cThe scales conceal the pattern. Speak the name, or invoke %cunlock('name')%c.", 
-                "color: #ffffff; font-weight: bold;", 
-                "color: #666666;", 
-                "color: #aaaaaa; font-family: monospace;", 
-                "color: #666666;"
-            );
+            let activeGear = null;
+            let lastAngle = 0;
+            let angleAccumulator = 0;
+            let holdTimer = null;
+            let isSolved = false;
+            let audioCtx = null;
 
-            function verifyKey(input) {
-                if (isTransitioning) return;
-                const cleanInput = String(input).trim().toLowerCase();
+            const wrap = document.getElementById("astrolabe-wrap");
+            const svg = document.getElementById("astrolabe");
+            const resNode = document.getElementById("resonance-node");
+            const gearEls = [0, 1, 2, 3].map(i => document.getElementById(`gear-${i}`));
 
-                if (VALID_KEYS.includes(cleanInput)) {
-                    isTransitioning = true;
-                    console.log("%c[10501] Specimen identified. Proceeding to Sector 01...", "color: #00ff66;");
-                    
-                    specimenImg.classList.add("gateway-open");
-                    document.querySelector(".greeting").style.opacity = "0";
-                    triggerHint.textContent = "ACCESS GRANTED";
-                    triggerHint.style.color = "#ffffff";
+            // 1. Pembangkit Gigi Presisi & Tanda Aus Mikroskopis (Datum Point)
+            function buildGears() {
+                TEETH_COUNTS.forEach((count, gIdx) => {
+                    const container = document.getElementById(`teeth-${gIdx}`);
+                    const r = RADII[gIdx];
+                    const stepDeg = 360 / count;
 
-                    setTimeout(() => {
-                        window.location.href = NEXT_SECTOR;
-                    }, 1600);
+                    for (let t = 0; t < count; t++) {
+                        const deg = t * stepDeg;
+                        const rad = (deg * Math.PI) / 180;
+                        const x1 = 250 + (r - 4) * Math.cos(rad);
+                        const y1 = 250 + (r - 4) * Math.sin(rad);
+                        const x2 = 250 + (r + 5) * Math.cos(rad);
+                        const y2 = 250 + (r + 5) * Math.sin(rad);
+
+                        const tooth = document.createElementNS(SVG_NS, "line");
+                        tooth.setAttribute("x1", x1.toFixed(2));
+                        tooth.setAttribute("y1", y1.toFixed(2));
+                        tooth.setAttribute("x2", x2.toFixed(2));
+                        tooth.setAttribute("y2", y2.toFixed(2));
+                        
+                        // Gigi ke-0 memiliki takik aus lebih terang sebagai titik nol astronomis
+                        if (t === 0) {
+                            tooth.setAttribute("stroke", "#d4b475");
+                            tooth.setAttribute("stroke-width", "2.2");
+                        } else {
+                            tooth.setAttribute("stroke", "#6e5a3c");
+                            tooth.setAttribute("stroke-width", "1.1");
+                        }
+                        container.appendChild(tooth);
+                    }
+                });
+            }
+
+            // 2. Sintesis Suara Mekanis & Sinyal Akustik Side-Channel (Web Audio API)
+            function playMechanicalFeedback(resonanceCount) {
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (audioCtx.state === "suspended") audioCtx.resume();
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    // Frekuensi klik dasar berubah menjadi nada harmonik jika roda sejajar kunci
+                    const freqs =;
+                    osc.type = resonanceCount > 0 ? "sine" : "triangle";
+                    osc.frequency.setValueAtTime(freqs[resonanceCount], now);
+                    osc.frequency.exponentialRampToValueAtTime(45, now + 0.06);
+
+                    gain.gain.setValueAtTime(resonanceCount > 0 ? 0.14 : 0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.075);
+                } catch (e) {}
+            }
+
+            // 3. Pembaruan Sudut Visual & Resonansi Cahaya
+            function renderState() {
+                let aligned = 0;
+
+                for (let i = 0; i < 4; i++) {
+                    const deg = (steps[i] * 360) / TEETH_COUNTS[i];
+                    gearEls[i].style.transform = `rotate(${deg.toFixed(3)}deg)`;
+                    if (steps[i] === TARGET_STEPS[i]) aligned++;
+                }
+
+                // Ubah intensitas titik pusat berdasarkan jumlah roda yang berada di posisi kunci
+                const glowColors = ["#2b2316", "#5c4928", "#8f713d", "#c79e54", "#ffe4a3"];
+                resNode.setAttribute("fill", glowColors[aligned]);
+                if (aligned >= 2) {
+                    resNode.setAttribute("filter", "url(#glowPulse)");
                 } else {
-                    triggerGlitch();
+                    resNode.removeAttribute("filter");
+                }
+
+                playMechanicalFeedback(aligned);
+
+                // Cek apakah keempat roda sudah terkunci sempurna
+                clearTimeout(holdTimer);
+                if (aligned === 4 && !isSolved) {
+                    holdTimer = setTimeout(triggerMetamorphosis, 2200);
                 }
             }
 
-            function triggerGlitch() {
-                specimenImg.classList.remove("glitch-error");
-                void specimenImg.offsetWidth;
-                specimenImg.classList.add("glitch-error");
+            // 4. Menggerakkan Roda dengan Matriks Kopling Diferensial
+            function stepGear(gearIndex, deltaSteps) {
+                if (isSolved || deltaSteps === 0) return;
+
+                for (let target = 0; target < 4; target++) {
+                    const ratio = COUPLING_MATRIX[gearIndex][target];
+                    if (ratio !== 0) {
+                        const max = TEETH_COUNTS[target];
+                        steps[target] = (((steps[target] + deltaSteps * ratio) % max) + max) % max;
+                    }
+                }
+                renderState();
             }
 
-            // 1. Input langsung lewat Keyboard (PC/Laptop)
-            document.addEventListener("keydown", (e) => {
-                if (isTransitioning || document.activeElement === mobileInput) return;
-                if (e.ctrlKey || e.altKey || e.metaKey) return;
+            // 5. Urutan Terbuka Saat Teka-Teki Terpecahkan
+            function triggerMetamorphosis() {
+                isSolved = true;
+                document.getElementById("wing-left").classList.add("unlocked-left");
+                document.getElementById("wing-right").classList.add("unlocked-right");
 
-                if (e.key === "Enter") {
-                    if (keyBuffer.length > 0) {
-                        verifyKey(keyBuffer);
-                        keyBuffer = "";
-                    }
-                } else if (e.key === "Backspace") {
-                    keyBuffer = keyBuffer.slice(0, -1);
-                } else if (e.key === "Escape") {
-                    keyBuffer = "";
-                } else if (e.key.length === 1) {
-                    keyBuffer += e.key;
-                    if (VALID_KEYS.some(k => keyBuffer.toLowerCase().endsWith(k))) {
-                        verifyKey(keyBuffer.slice(-23));
-                        keyBuffer = "";
-                    }
+                setTimeout(() => {
+                    wrap.classList.add("portal-fade");
+                }, 1400);
+
+                setTimeout(() => {
+                    window.location.href = "sector-02.html";
+                }, 3600);
+            }
+
+            // 6. Kontrol Seret (Drag) Mouse & Layar Sentuh (Touch)
+            function getPointerAngle(clientX, clientY) {
+                const rect = svg.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+            }
+
+            gearEls.forEach((el, idx) => {
+                el.addEventListener("pointerdown", (e) => {
+                    if (isSolved) return;
+                    e.stopPropagation();
+                    activeGear = idx;
+                    lastAngle = getPointerAngle(e.clientX, e.clientY);
+                    angleAccumulator = 0;
+                    el.setPointerCapture(e.pointerId);
+                });
+            });
+
+            window.addEventListener("pointermove", (e) => {
+                if (activeGear === null || isSolved) return;
+
+                const currentAngle = getPointerAngle(e.clientX, e.clientY);
+                let diff = currentAngle - lastAngle;
+                if (diff > 180) diff -= 360;
+                if (diff < -180) diff += 360;
+
+                lastAngle = currentAngle;
+                angleAccumulator += diff;
+
+                const stepThreshold = 360 / TEETH_COUNTS[activeGear];
+                if (Math.abs(angleAccumulator) >= stepThreshold) {
+                    const stepsMoved = Math.trunc(angleAccumulator / stepThreshold);
+                    angleAccumulator -= stepsMoved * stepThreshold;
+                    stepGear(activeGear, stepsMoved);
                 }
             });
 
-            // 2. Akses tersembunyi untuk pengguna HP: ketuk teks "10501 // ..." sebanyak 3 kali untuk memunculkan garis ketik
-            triggerHint.addEventListener("click", () => {
-                tapCount++;
-                if (tapCount >= 3) {
-                    mobileInput.classList.add("active");
-                    mobileInput.focus();
-                }
+            window.addEventListener("pointerup", () => {
+                activeGear = null;
             });
 
-            mobileInput.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") {
-                    verifyKey(mobileInput.value);
-                    mobileInput.value = "";
-                }
-            });
-
-            // 3. Input lewat Developer Console: unlock("jawaban")
-            window.unlock = function(attempt) {
-                verifyKey(attempt);
-                return "Evaluating...";
-            };
+            // Inisialisasi awal
+            buildGears();
+            renderState();
         })();
     </script>
 </body>
